@@ -19,11 +19,11 @@ echo "📦 Installing dependencies..."
 (cd apps/client && bun install)
 
 echo "🖥️  Starting server on port 4000..."
-cd apps/server && bun run dev &
+(cd apps/server && bun run dev) &
 SERVER_PID=$!
 
 echo "🎨 Starting client on port 5173..."
-cd apps/client && bun run dev &
+(cd apps/client && bun run dev) &
 CLIENT_PID=$!
 
 echo ""
