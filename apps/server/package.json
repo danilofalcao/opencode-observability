@@ -9,11 +9,8 @@
     "start": "bun src/index.ts",
     "build": "bun build src/index.ts --outdir=dist --target=bun"
   },
-  "dependencies": {
-    "sqlite3": "^5.1.7"
-  },
   "devDependencies": {
-    "@types/bun": "latest",
-    "@types/node": "latest"
+    "@types/bun": "^1.1.0",
+    "@types/node": "^20.0.0"
   }
 }

@@ -19,7 +19,7 @@
         :class="{ active: activeTab === tab.id }"
         @click="activeTab = tab.id"
       >
-        <span v-if="tab.icon" class="tab-icon" v-html="tab.icon"></span>
+        <span v-if="tab.icon" class="tab-icon">{{ tab.icon }}</span>
         {{ tab.label }}
       </button>
     </div>
@@ -225,8 +225,9 @@ const formatJson = (obj: any) => {
   }
 }
 
-const flattenPayload = (obj: any, prefix = ''): Record<string, any> => {
+const flattenPayload = (obj: any, prefix = '', depth = 0): Record<string, any> => {
   const result: Record<string, any> = {}
+  if (depth > 5) return result
   
   for (const key in obj) {
     if (key === 'message' || key === 'toolInput' || key === 'toolOutput') continue
@@ -235,7 +236,7 @@ const flattenPayload = (obj: any, prefix = ''): Record<string, any> => {
     const newKey = prefix ? `${prefix}.${key}` : key
     
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      Object.assign(result, flattenPayload(value, newKey))
+      Object.assign(result, flattenPayload(value, newKey, depth + 1))
     } else {
       result[newKey] = value
     }
@@ -329,15 +330,15 @@ const copyToClipboard = async (data: any) => {
 }
 
 .status-dot.status-success {
-  background: #10b981;
+  background: var(--accent-green);
 }
 
 .status-dot.status-warning {
-  background: #f59e0b;
+  background: var(--accent-amber);
 }
 
 .status-dot.status-error {
-  background: #ef4444;
+  background: var(--accent-rose);
 }
 
 .type-badge {

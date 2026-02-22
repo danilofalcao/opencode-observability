@@ -72,8 +72,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import type { EventRecord } from '../types'
+import { getSessionColor } from '../composables/useSessionColors'
 
 interface Props {
   events: EventRecord[]
@@ -89,21 +90,6 @@ const timeRanges = [
 const selectedRange = ref(timeRanges[1].value)
 const hoveredBar = ref<any>(null)
 
-const sessionColors = new Map<string, string>()
-const colorPalette = [
-  '#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316',
-  '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7'
-]
-let colorIndex = 0
-
-const getSessionColor = (sessionId: string) => {
-  if (!sessionColors.has(sessionId)) {
-    sessionColors.set(sessionId, colorPalette[colorIndex % colorPalette.length])
-    colorIndex++
-  }
-  return sessionColors.get(sessionId)!
-}
-
 const formatSessionId = (id: string) => {
   if (!id) return 'unknown'
   return id.length > 8 ? id.substring(0, 8) + '...' : id
@@ -116,13 +102,12 @@ const formatDuration = (ms: number) => {
 }
 
 const now = ref(Date.now())
-setInterval(() => { now.value = Date.now() }, 1000)
+const timer = setInterval(() => { now.value = Date.now() }, 1000)
+onUnmounted(() => clearInterval(timer))
 
 const handleRangeClick = (value: number) => {
-  console.log('Button clicked with value:', value)
   selectedRange.value = value
   now.value = Date.now()
-  console.log('Range set to:', selectedRange.value)
 }
 
 const timeLabels = computed(() => {
@@ -146,14 +131,11 @@ const uniqueSessions = computed(() => {
 const tooltipPosition = computed(() => {
   if (!hoveredBar.value) return {}
   const bar = hoveredBar.value
-  const barRight = parseFloat(bar.style.left) + parseFloat(bar.style.width)
-  
-  // If bar is on the right side, show tooltip to the left
-  if (barRight > 70) {
-    return { right: `${100 - parseFloat(bar.style.left)}%`, top: '0' }
+  const leftPct = parseFloat(bar.style.left)
+  if (leftPct > 60) {
+    return { right: `${100 - leftPct}%`, top: '0' }
   }
-  // Otherwise show to the right
-  return { left: bar.style.left, top: '0' }
+  return { left: `${leftPct}%`, top: '0' }
 })
 
 const sessionBars = computed(() => {
@@ -206,9 +188,9 @@ const sessionBars = computed(() => {
     })
 })
 
-watch(() => props.events, () => {
+watch(() => props.events.length, () => {
   now.value = Date.now()
-}, { deep: true })
+})
 </script>
 
 <style scoped>

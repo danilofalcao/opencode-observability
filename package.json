@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "./scripts/start-system.sh",
-    "stop": "./scripts/stop-system.sh",
+    "stop": "echo 'Use Ctrl+C on start-system.sh to stop, or: kill $(lsof -ti :4000) $(lsof -ti :5173) 2>/dev/null'",
     "setup": "./scripts/setup.sh",
     "dev:server": "cd apps/server && bun run dev",
     "dev:client": "cd apps/client && bun run dev",
@@ -27,6 +27,6 @@
     "plugins/*"
   ],
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "^1.1.0"
   }
 }
